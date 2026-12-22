@@ -32,7 +32,8 @@ export interface Env {
   ALERT_EMAIL_TO: string;
 
   FREE_SHIPPING_MIN_PAISE: string;
-  SHIPPING_FEE_PAISE: string;
+  SHIPPING_FEE_TN_PAISE: string;
+  SHIPPING_FEE_OTHER_PAISE: string;
   /** "1" turns cash on delivery on. Anything else: online payment only. */
   COD_ENABLED?: string;
   COD_MAX_OPEN_PER_PHONE: string;

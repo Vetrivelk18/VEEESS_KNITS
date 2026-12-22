@@ -58,8 +58,9 @@ const STATES = [
           <strong style="font-size:17px">Order summary</strong>
           <div data-items style="display:flex;flex-direction:column;gap:8px;font-size:14px"></div>
           <div class="r" style="border-top:1px solid var(--line);padding-top:10px"><span>Subtotal</span><span data-subtotal>—</span></div>
-          <div class="r"><span>Shipping</span><span data-shipping>—</span></div>
+          <div class="r"><span data-shipping-label>Delivery</span><span data-shipping>—</span></div>
           <div class="r total"><span>Total</span><span data-total>—</span></div>
+          <p class="muted" style="font-size:12px;margin:0">Delivery: ₹80 within Tamil Nadu, ₹140 to other states.</p>
           <button type="submit" class="btn btn-block" style="min-height:54px" data-submit>Pay securely</button>
           <p class="muted" style="font-size:12px;margin:0;display:flex;gap:6px;align-items:center;justify-content:center"><Icon name="lock" size={14} />Secured by Razorpay · Card details never touch our servers</p>
         </div>

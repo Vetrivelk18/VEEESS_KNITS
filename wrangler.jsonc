@@ -61,8 +61,9 @@
     "EMAIL_FROM": "Veeess Knits <orders@veeessknits.com>",
     // New-order alert emails. Comma-separated for several inboxes (e.g. all 3 admins).
     "ALERT_EMAIL_TO": "info.veeessknits@gmail.com",
-    // Delivery charge in paise (7900 = ₹79). 0 = free delivery. Set when courier rates are known.
-    "SHIPPING_FEE_PAISE": "0",
+    // Delivery charge per order in paise, by delivery state (D55): Tamil Nadu ₹80, rest of India ₹140.
+    "SHIPPING_FEE_TN_PAISE": "8000",
+    "SHIPPING_FEE_OTHER_PAISE": "14000",
     // Orders at or above this subtotal ship free. 0 = no free-delivery threshold.
     "FREE_SHIPPING_MIN_PAISE": "0",
     // Cash on delivery: "0" = off (online payment only, 29 Oct 2026), "1" = on.

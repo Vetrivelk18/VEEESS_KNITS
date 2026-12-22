@@ -182,7 +182,7 @@ async function openDrawer(id: string) {
       el('div', { class: 'card' },
         el('strong', {}, 'Items'),
         ...o.items.map((i) => el('div', { class: 'r', style: 'display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px' }, el('span', {}, `${i.product_name} · ${i.variant_label} × ${i.qty}`), el('span', {}, formatINR(i.unit_price_paise * i.qty)))),
-        el('div', { style: 'display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:14px' }, el('span', {}, 'Shipping'), el('span', {}, Number(o.shipping_paise) ? formatINR(Number(o.shipping_paise)) : 'Free')),
+        el('div', { style: 'display:flex;justify-content:space-between;margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:14px' }, el('span', {}, 'Delivery'), el('span', {}, Number(o.shipping_paise) ? formatINR(Number(o.shipping_paise)) : 'Free')),
         el('div', { style: 'display:flex;justify-content:space-between;font-weight:700' }, el('span', {}, 'Total'), el('span', {}, formatINR(Number(o.total_paise)))),
       ),
       el('div', { class: 'card' },

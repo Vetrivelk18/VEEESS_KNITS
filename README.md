@@ -87,7 +87,7 @@ Do every account step **with the company's email**, then add the developer as a 
    npx wrangler d1 create veeess_db          # copy the database_id into wrangler.jsonc
    npx wrangler r2 bucket create veeess-media
    ```
-3. Edit `wrangler.jsonc` → `vars`: `SITE_URL`, `ADMIN_EMAILS` (the 3 admins, comma-separated), `ALERT_EMAIL_TO` (one or more inboxes, comma-separated), `SHIPPING_FEE_PAISE` / `FREE_SHIPPING_MIN_PAISE` (delivery charge; both `0` = free delivery), `RAZORPAY_KEY_ID`, `TURNSTILE_SITE_KEY`, `VAPID_PUBLIC_KEY`, `GITHUB_REPO`.
+3. Edit `wrangler.jsonc` → `vars`: `SITE_URL`, `ADMIN_EMAILS` (the 3 admins, comma-separated), `ALERT_EMAIL_TO` (one or more inboxes, comma-separated), `SHIPPING_FEE_TN_PAISE` / `SHIPPING_FEE_OTHER_PAISE` (delivery charge per order inside / outside Tamil Nadu) and `FREE_SHIPPING_MIN_PAISE` (free delivery above this subtotal; `0` = never), `RAZORPAY_KEY_ID`, `TURNSTILE_SITE_KEY`, `VAPID_PUBLIC_KEY`, `GITHUB_REPO`.
 4. Add a **custom domain** to the Worker (Workers → veeess-knits → Settings → Domains): `store.veeessknits.com` through Cloudflare for SaaS on the veeessknits.store zone (D46); www.veeessknits.com is the Wix portfolio site.
 
 ### 2.2 Secrets (never in code)

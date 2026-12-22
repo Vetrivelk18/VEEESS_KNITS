@@ -58,10 +58,14 @@ async function render() {
   $('[data-sub-label]').textContent = `Subtotal (${count} item${count === 1 ? '' : 's'})`;
   if (quote) {
     $('[data-subtotal]').textContent = formatINR(quote.subtotal);
-    $('[data-shipping]').textContent = quote.shipping ? formatINR(quote.shipping) : 'Free';
-    $('[data-shipping]').className = quote.shipping ? '' : 'free';
+    // The delivery charge depends on the state, chosen at checkout (D55).
+    const free = freeMin > 0 && quote.subtotal >= freeMin;
+    $('[data-shipping]').textContent = free ? 'Free' : 'At checkout';
+    $('[data-shipping]').className = free ? 'free' : '';
     $('[data-total]').textContent = formatINR(quote.total);
-    $('[data-ship-hint]').textContent = quote.shipping && freeMin > quote.subtotal ? `Add ${formatINR(freeMin - quote.subtotal)} more for free delivery.` : '';
+    $('[data-ship-hint]').textContent = free
+      ? ''
+      : `Delivery: ₹80 within Tamil Nadu, ₹140 to other states. Added at checkout.${freeMin > quote.subtotal ? ` Add ${formatINR(freeMin - quote.subtotal)} more for free delivery.` : ''}`;
     const checkout = $('[data-checkout]') as HTMLAnchorElement;
     const blocked = quote.unavailable.length > 0;
     checkout.setAttribute('aria-disabled', String(blocked));
