@@ -349,3 +349,4 @@ Last updated: 24 Oct 2026 · Code version 0.2.0
 - The PIN code must agree with the state: Tamil Nadu needs a PIN starting 60–64, and a 60–64 PIN must be Tamil Nadu (or Puducherry). Stops picking Tamil Nadu to pay less.
 - Confirmation email, order page and admin order show the delivery line. Shipping policy page lists the rates.
 - The rates also appear as text on the cart/checkout pages and the shipping policy: if they change, update `wrangler.jsonc` and those texts together.
+- 22 Dec 2026: Kidswear tile now uses a photo too (`public/images/categories/kidswear.jpg`, the owner's brown sleeveless tee photo). The old `cat-kids.jpg` illustration is kept.
