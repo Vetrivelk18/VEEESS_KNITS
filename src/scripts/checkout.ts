@@ -32,8 +32,16 @@ function method(): 'razorpay' | 'cod' {
   return (form.querySelector<HTMLInputElement>('input[name=paymentMethod]:checked')?.value as 'razorpay' | 'cod') ?? 'razorpay';
 }
 
+function selectedState(): string {
+  return (form.elements.namedItem('state') as HTMLSelectElement | null)?.value ?? '';
+}
+
 function updateButton() {
   const cod = method() === 'cod';
+  if (quote && !quote.shippingKnown) {
+    submit.textContent = 'Pay securely';
+    return;
+  }
   submit.textContent = quote ? (cod ? `Place order · ${formatINR(quote.total)}` : `Pay ${formatINR(quote.total)}`) : cod ? 'Place order' : 'Pay securely';
 }
 
@@ -43,7 +51,7 @@ async function loadSummary() {
     return;
   }
   try {
-    quote = (await refreshQuote()).quote;
+    quote = (await refreshQuote(selectedState() || undefined)).quote;
   } catch {
     showError('Could not load prices. Check your connection and refresh.');
     return;
@@ -55,7 +63,9 @@ async function loadSummary() {
     ),
   );
   $('[data-subtotal]').textContent = formatINR(quote.subtotal);
-  $('[data-shipping]').textContent = quote.shipping ? formatINR(quote.shipping) : 'Free';
+  const st = selectedState();
+  $('[data-shipping-label]').textContent = quote.shippingKnown && st ? `Delivery to ${st}` : 'Delivery';
+  $('[data-shipping]').textContent = !quote.shippingKnown ? 'Select state' : quote.shipping ? formatINR(quote.shipping) : 'Free';
   $('[data-total]').textContent = formatINR(quote.total);
   if (quote.unavailable.length) showError('Some items in your cart are no longer available in that quantity. Please update your cart.');
   updateButton();
@@ -176,6 +186,10 @@ async function openPayment(o: CheckoutRes) {
 }
 
 form.addEventListener('change', (e) => {
+  if ((e.target as HTMLInputElement).name === 'state') {
+    pending = null; // a different state can change the delivery charge, so start a fresh order
+    loadSummary();
+  }
   if ((e.target as HTMLInputElement).name === 'paymentMethod') {
     updateButton();
     pending = null; // switching method starts a fresh order

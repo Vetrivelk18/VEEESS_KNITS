@@ -132,7 +132,7 @@ async function load(tries = 0) {
     el('div', { class: 'summary', style: 'margin-top:24px' },
       el('strong', {}, 'Items'),
       ...o.items.map((i) => el('div', { class: 'r' }, el('span', {}, `${i.product_name} · ${i.variant_label} × ${i.qty}`), el('span', {}, formatINR(i.unit_price_paise * i.qty)))),
-      el('div', { class: 'r', style: 'border-top:1px solid var(--line);padding-top:10px' }, el('span', {}, 'Shipping'), el('span', {}, o.shipping_paise ? formatINR(o.shipping_paise) : 'Free')),
+      el('div', { class: 'r', style: 'border-top:1px solid var(--line);padding-top:10px' }, el('span', {}, 'Delivery'), el('span', {}, o.shipping_paise ? formatINR(o.shipping_paise) : 'Free')),
       cod ? el('div', { class: 'r' }, el('span', {}, 'Cash on delivery charge'), el('span', { class: 'free' }, 'Free')) : null,
       el('div', { class: 'r total' }, el('span', {}, 'Total'), el('span', {}, formatINR(o.total_paise))),
     ),

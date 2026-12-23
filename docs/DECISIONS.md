@@ -340,3 +340,13 @@ Last updated: 24 Oct 2026 · Code version 0.2.0
 
 - The five illustrated studio tiles no longer show on the home page; the Instagram link stays in the footer.
 - The image files (`public/images/products/studio-*.jpg`) and the `.gallery` style are kept, so the section can be brought back.
+
+### D55. Delivery charge by state (22 Dec 2026)
+
+- Delivery is charged once per order by the delivery state: **₹80 within Tamil Nadu, ₹140 to every other state** (owner decision). Set in `wrangler.jsonc` → `SHIPPING_FEE_TN_PAISE` = `8000`, `SHIPPING_FEE_OTHER_PAISE` = `14000`; replaces the single `SHIPPING_FEE_PAISE` (D-note of 26 Oct). `FREE_SHIPPING_MIN_PAISE` still works on top (0 = no free delivery).
+- The server works out the charge from the state in the address (`quoteCart(env, items, state)`), stores it in `orders.shipping_paise`, and Razorpay is charged products + delivery. The browser never sends an amount.
+- Cart shows "Delivery: at checkout" with the two rates; checkout shows "Delivery to <state>" and the full total as soon as a state is picked (Tamil Nadu is preselected). Changing the state starts a fresh order.
+- The PIN code must agree with the state: Tamil Nadu needs a PIN starting 60–64, and a 60–64 PIN must be Tamil Nadu (or Puducherry). Stops picking Tamil Nadu to pay less.
+- Confirmation email, order page and admin order show the delivery line. Shipping policy page lists the rates.
+- The rates also appear as text on the cart/checkout pages and the shipping policy: if they change, update `wrangler.jsonc` and those texts together.
+- 22 Dec 2026: Kidswear tile now uses a photo too (`public/images/categories/kidswear.jpg`, the owner's navy polo photo). The old `cat-kids.jpg` illustration is kept.

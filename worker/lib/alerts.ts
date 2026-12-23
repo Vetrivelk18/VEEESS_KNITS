@@ -24,7 +24,7 @@ export async function dispatchNewOrder(env: Env, orderId: string): Promise<void>
   if (alertTo.length) tasks.push(sendEmail(env, alertTo, a.subject, a.html, a.text));
 
   const o = await env.DB.prepare(
-    `SELECT o.number, o.total_paise, o.payment_method, COALESCE(o.contact_name, c.name) AS customer_name, COALESCE(o.contact_email, c.email) AS customer_email
+    `SELECT o.number, o.total_paise, o.shipping_paise, o.payment_method, COALESCE(o.contact_name, c.name) AS customer_name, COALESCE(o.contact_email, c.email) AS customer_email
        FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = ?1`,
   )
     .bind(orderId)

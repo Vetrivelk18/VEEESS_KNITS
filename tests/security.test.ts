@@ -6,7 +6,7 @@ import { checkoutSchema, normalisePhone, parse } from '../worker/lib/validation'
 import { isAllowedPushEndpoint, vapidAuthHeader } from '../worker/lib/webpush';
 import { sniffImage } from '../worker/routes/admin';
 import { emailList, escapeHtml } from '../worker/lib/email';
-import { formatINR, shippingFor } from '../worker/lib/money';
+import { deliveryFeeForState, formatINR, pincodeStateMismatch, shippingFor } from '../worker/lib/money';
 import type { Env } from '../worker/lib/env';
 
 const env = {
@@ -91,6 +91,7 @@ describe('Checkout validation', () => {
   });
   it('rejects script tags, bad phones, bad PIN codes, huge quantities, no consent', () => {
     expect(() => parse(checkoutSchema, { ...good, customer: { ...good.customer, name: '<script>x</script>' } })).toThrow();
+    expect(() => parse(checkoutSchema, { ...good, address: { ...good.address, state: 'Tamil Nadu', pincode: '110001' } })).toThrow(/not in Tamil Nadu/);
     expect(() => parse(checkoutSchema, { ...good, customer: { ...good.customer, phone: '12345' } })).toThrow();
     expect(() => parse(checkoutSchema, { ...good, address: { ...good.address, pincode: '041603' } })).toThrow();
     expect(() => parse(checkoutSchema, { ...good, items: [{ variantId: 1, qty: 50 }] })).toThrow();
@@ -158,5 +159,17 @@ describe('Output safety and money', () => {
     expect(shippingFor(500000, 0, 7900)).toBe(7900); // no free-delivery threshold
     expect(shippingFor(100, 0, 0)).toBe(0); // free delivery
     expect(shippingFor(100, 99900, 0)).toBe(0);
+  });
+
+  it('charges delivery by state and checks the PIN code matches (D55)', () => {
+    expect(deliveryFeeForState('Tamil Nadu', 8000, 14000)).toBe(8000);
+    expect(deliveryFeeForState('Kerala', 8000, 14000)).toBe(14000);
+    expect(deliveryFeeForState('Puducherry', 8000, 14000)).toBe(14000);
+    expect(pincodeStateMismatch('Tamil Nadu', '641603')).toBeNull();
+    expect(pincodeStateMismatch('Tamil Nadu', '600001')).toBeNull();
+    expect(pincodeStateMismatch('Tamil Nadu', '110001')).toMatch(/not in Tamil Nadu/);
+    expect(pincodeStateMismatch('Karnataka', '560001')).toBeNull();
+    expect(pincodeStateMismatch('Karnataka', '641603')).toMatch(/choose Tamil Nadu/);
+    expect(pincodeStateMismatch('Puducherry', '605001')).toBeNull();
   });
 });

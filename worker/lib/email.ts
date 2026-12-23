@@ -35,6 +35,7 @@ export async function sendEmail(env: Env, to: string | string[], subject: string
 interface EmailOrder {
   number: number;
   total_paise: number;
+  shipping_paise?: number;
   payment_method: string;
   customer_name: string;
   customer_email: string;
@@ -49,11 +50,11 @@ export function customerConfirmation(o: EmailOrder, orderUrl: string) {
     .join('');
   const html = `<div style="font-family:Arial,sans-serif;color:#14161F;max-width:560px">
 <h2>Thank you, ${escapeHtml(o.customer_name.split(' ')[0] ?? '')}! Your order ${label} is confirmed.</h2>
-<table cellpadding="6" style="border-collapse:collapse;width:100%">${rows}</table>
+<table cellpadding="6" style="border-collapse:collapse;width:100%">${rows}${o.shipping_paise ? `<tr><td>Delivery</td><td></td><td>${formatINR(o.shipping_paise)}</td></tr>` : ''}</table>
 <p><strong>Total: ${formatINR(o.total_paise)}</strong><br>${escapeHtml(pay)}</p>
 <p><a href="${escapeHtml(orderUrl)}">View your order status</a></p>
 <p style="color:#5A5F6E;font-size:13px">Veeess Knits · Gandhi Nagar, Tiruppur 641603</p></div>`;
-  const text = `Your order ${label} is confirmed.\n${o.items.map((i) => `${i.product_name} (${i.variant_label}) x${i.qty}`).join('\n')}\nTotal: ${formatINR(o.total_paise)}\n${pay}\nTrack: ${orderUrl}`;
+  const text = `Your order ${label} is confirmed.\n${o.items.map((i) => `${i.product_name} (${i.variant_label}) x${i.qty}`).join('\n')}${o.shipping_paise ? `\nDelivery: ${formatINR(o.shipping_paise)}` : ''}\nTotal: ${formatINR(o.total_paise)}\n${pay}\nTrack: ${orderUrl}`;
   return { subject: `Order ${label} confirmed — Veeess Knits`, html, text };
 }
 

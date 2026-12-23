@@ -1,6 +1,6 @@
 import { ApiError } from './http';
 import { intVar, type Env } from './env';
-import { formatINR, orderLabel, shippingFor } from './money';
+import { deliveryFeeForState, formatINR, orderLabel, shippingFor } from './money';
 import { randomId } from './crypto';
 import { createRazorpayOrder, fetchOrderPayments, type RzpPayment } from './razorpay';
 import type { CheckoutInput } from './validation';
@@ -33,7 +33,11 @@ export interface QuoteLine {
  * Price the cart ON THE SERVER from the database. Anything the browser says
  * about prices is ignored — this is what stops "pay ₹1" tampering.
  */
-export async function quoteCart(env: Env, items: { variantId: number; qty: number }[]) {
+/**
+ * Prices, stock and delivery for a cart. `state` is the delivery state: without it the delivery
+ * charge is not known yet (shipping 0, shippingKnown false) and the total is products only.
+ */
+export async function quoteCart(env: Env, items: { variantId: number; qty: number }[], state?: string) {
   // Merge duplicate lines so one variant cannot bypass the per-item limit.
   const merged = new Map<number, number>();
   for (const it of items) merged.set(it.variantId, (merged.get(it.variantId) ?? 0) + it.qty);
@@ -73,10 +77,15 @@ export async function quoteCart(env: Env, items: { variantId: number; qty: numbe
     });
   }
   const subtotal = lines.reduce((a, l) => a + l.linePaise, 0);
-  const shipping = lines.length
-    ? shippingFor(subtotal, intVar(env.FREE_SHIPPING_MIN_PAISE, 0), intVar(env.SHIPPING_FEE_PAISE, 0))
+  const shippingKnown = Boolean(state);
+  const shipping = lines.length && state
+    ? shippingFor(
+        subtotal,
+        intVar(env.FREE_SHIPPING_MIN_PAISE, 0),
+        deliveryFeeForState(state, intVar(env.SHIPPING_FEE_TN_PAISE, 0), intVar(env.SHIPPING_FEE_OTHER_PAISE, 0)),
+      )
     : 0;
-  return { lines, unavailable, subtotal, shipping, total: subtotal + shipping };
+  return { lines, unavailable, subtotal, shipping, shippingKnown, total: subtotal + shipping };
 }
 
 export interface CreatedOrder {
@@ -94,7 +103,7 @@ export async function createOrder(env: Env, input: CheckoutInput, ip: string): P
   if (input.paymentMethod === 'cod' && env.COD_ENABLED !== '1') {
     throw new ApiError(400, 'cod_unavailable', 'Cash on delivery is not available. Please pay online.');
   }
-  const q = await quoteCart(env, input.items);
+  const q = await quoteCart(env, input.items, input.address.state);
   if (q.unavailable.length) {
     throw new ApiError(409, 'out_of_stock', 'Some items are no longer available in that quantity.', { unavailable: q.unavailable });
   }

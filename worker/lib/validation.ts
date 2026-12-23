@@ -2,6 +2,7 @@ import { COURIER_IDS } from '../../shared/couriers';
 import { AUDIENCE_IDS } from '../../shared/audience';
 import { z } from 'zod';
 import { ApiError } from './http';
+import { pincodeStateMismatch } from './money';
 
 // Reject control characters and angle brackets in free text (defence in depth;
 // all output is also escaped where it is displayed).
@@ -49,6 +50,10 @@ export const checkoutSchema = z.object({
     city: safeText(2, 60),
     state: z.enum(INDIAN_STATES),
     pincode: z.string().trim().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit PIN code'),
+  }).superRefine((a, ctx) => {
+    // The delivery charge depends on the state, so the PIN code must agree with it (D55).
+    const msg = pincodeStateMismatch(a.state, a.pincode);
+    if (msg) ctx.addIssue({ code: 'custom', path: ['pincode'], message: msg });
   }),
   paymentMethod: z.enum(['razorpay', 'cod']),
   turnstileToken: z.string().max(2048).optional(),

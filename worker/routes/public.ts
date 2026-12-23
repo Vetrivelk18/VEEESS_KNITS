@@ -3,7 +3,7 @@ import { intVar, isLocalDevRequest, type Env } from '../lib/env';
 import { ApiError, clientIp, readJson } from '../lib/http';
 import { rateLimit } from '../lib/ratelimit';
 import { verifyTurnstile } from '../lib/turnstile';
-import { checkoutSchema, orderLookupSchema, parse, verifyPaymentSchema } from '../lib/validation';
+import { checkoutSchema, INDIAN_STATES, orderLookupSchema, parse, verifyPaymentSchema } from '../lib/validation';
 import { z } from 'zod';
 import { createOrder, markPaid, quoteCart } from '../lib/orders';
 import { fetchPayment, isMock, verifyPaymentSignature, verifyWebhookSignature } from '../lib/razorpay';
@@ -21,7 +21,8 @@ publicApi.get('/config', (c) => {
     turnstileSiteKey: c.env.TURNSTILE_SITE_KEY,
     mockPayments: isMock(c.env),
     freeShippingMinPaise: intVar(c.env.FREE_SHIPPING_MIN_PAISE, 0),
-    shippingFeePaise: intVar(c.env.SHIPPING_FEE_PAISE, 0),
+    shippingFeeTnPaise: intVar(c.env.SHIPPING_FEE_TN_PAISE, 0),
+    shippingFeeOtherPaise: intVar(c.env.SHIPPING_FEE_OTHER_PAISE, 0),
   });
 });
 
@@ -45,13 +46,14 @@ publicApi.get('/products/:slug', async (c) => {
 
 const quoteSchema = z.object({
   items: z.array(z.object({ variantId: z.number().int().positive(), qty: z.number().int().min(1).max(10) })).max(20),
+  state: z.enum(INDIAN_STATES).optional(),
 });
 
 publicApi.post('/cart/quote', async (c) => {
   await rateLimit(c.env.DB, `quote:${clientIp(c)}`, 120, 600);
-  const { items } = parse(quoteSchema, await readJson(c));
-  if (!items.length) return c.json({ lines: [], unavailable: [], subtotal: 0, shipping: 0, total: 0 });
-  return c.json(await quoteCart(c.env, items));
+  const { items, state } = parse(quoteSchema, await readJson(c));
+  if (!items.length) return c.json({ lines: [], unavailable: [], subtotal: 0, shipping: 0, shippingKnown: Boolean(state), total: 0 });
+  return c.json(await quoteCart(c.env, items, state));
 });
 
 publicApi.post('/checkout', async (c) => {
